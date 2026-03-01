@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文档详情 - 飞书知识库风格</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1E5EFF', // 科技蓝主色调
+            secondary: '#0A2463', // 深蓝色
+            neutral: {
+              100: '#F7F9FC',
+              200: '#EDF1F7',
+              300: '#E2E8F0',
+              400: '#CBD5E0',
+              500: '#A0AEC0',
+              600: '#718096',
+              700: '#4A5568',
+              800: '#2D3748',
+              900: '#1A202C',
+            },
+            success: '#36B37E',
+            warning: '#FFAB00',
+            danger: '#FF5630',
+            info: '#6554C0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 2px 8px rgba(0, 0, 0, 0.08)',
+            hover: '0 4px 16px rgba(0, 0, 0, 0.12)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.3s ease-in-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+            'slide-down': 'slideDown 0.4s ease-out',
+            'slide-left': 'slideLeft 0.4s ease-out',
+            'slide-right': 'slideRight 0.4s ease-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            slideDown: {
+              '0%': { transform: 'translateY(-20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            slideLeft: {
+              '0%': { transform: 'translateX(20px)', opacity: '0' },
+              '100%': { transform: 'translateX(0)', opacity: '1' },
+            },
+            slideRight: {
+              '0%': { transform: 'translateX(-20px)', opacity: '0' },
+              '100%': { transform: 'translateX(0)', opacity: '1' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .text-gradient {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        background-image: linear-gradient(135deg, #1E5EFF 0%, #0A2463 100%);
+      }
+      .bg-gradient-primary {
+        background-image: linear-gradient(135deg, #1E5EFF 0%, #0A2463 100%);
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-2px);
+      }
+      .nav-item {
+        position: relative;
+      }
+      .nav-item.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: #1E5EFF;
+      }
+      .doc-content h1 {
+        @apply text-2xl font-bold mb-4;
+      }
+      .doc-content h2 {
+        @apply text-xl font-bold mb-3 mt-6;
+      }
+      .doc-content h3 {
+        @apply text-lg font-bold mb-2 mt-5;
+      }
+      .doc-content p {
+        @apply mb-4 leading-relaxed;
+      }
+      .doc-content ul, .doc-content ol {
+        @apply mb-4 ml-6;
+      }
+      .doc-content ul {
+        @apply list-disc;
+      }
+      .doc-content ol {
+        @apply list-decimal;
+      }
+      .doc-content li {
+        @apply mb-1;
+      }
+      .doc-content a {
+        @apply text-primary hover:underline;
+      }
+      .doc-content blockquote {
+        @apply border-l-4 border-neutral-300 pl-4 italic text-neutral-600 mb-4;
+      }
+      .doc-content code {
+        @apply bg-neutral-100 px-1 py-0.5 rounded text-sm;
+      }
+      .doc-content pre {
+        @apply bg-neutral-800 text-white p-4 rounded-lg overflow-x-auto mb-4;
+      }
+      .doc-content img {
+        @apply rounded-lg my-4 max-w-full h-auto;
+      }
+      .doc-content table {
+        @apply w-full border-collapse mb-4;
+      }
+      .doc-content th, .doc-content td {
+        @apply border border-neutral-300 px-4 py-2;
+      }
+      .doc-content th {
+        @apply bg-neutral-100 font-semibold;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral-100 font-sans text-neutral-800 min-h-screen flex flex-col">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <a href="index.html" class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-primary rounded-md flex items-center justify-center">
+            <i class="fa fa-book text-white"></i>
+          </div>
+          <h1 class="text-xl font-bold text-gradient">知识管理平台</h1>
+        </a>
+        <div class="hidden md:flex items-center space-x-1 text-sm text-neutral-500">
+          <i class="fa fa-angle-right"></i>
+          <a href="#" class="hover:text-primary">产品</a>
+          <i class="fa fa-angle-right"></i>
+          <a href="#" class="hover:text-primary">产品规划</a>
+          <i class="fa fa-angle-right"></i>
+          <span class="text-neutral-700">2023年第二季度产品路线图</span>
+        </div>
+      </div>
+      
+      <!-- 搜索框 -->
+      <div class="hidden md:flex flex-1 max-w-xl mx-8">
+        <div class="relative w-full">
+          <input type="text" placeholder="搜索文档、专栏、知识库..." 
+                 class="w-full py-2 pl-10 pr-4 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-neutral-400"></i>
+        </div>
+      </div>
+      
+      <!-- 右侧功能区 -->
+      <div class="flex items-center space-x-6">
+        <button class="md:hidden text-neutral-600 hover:text-primary">
+          <i class="fa fa-search text-xl"></i>
+        </button>
+        <div class="relative">
+          <button class="text-neutral-600 hover:text-primary">
+            <i class="fa fa-bell text-xl"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full text-white text-xs flex items-center justify-center">3</span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
+            <span class="font-medium">张</span>
+          </div>
+          <span class="hidden md:inline text-sm font-medium">张经理</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 flex">
+    <!-- 左侧导航 -->
+    <aside class="hidden md:block w-64 bg-white border-r border-neutral-200 p-4 space-y-6 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
+      <nav>
+        <ul class="space-y-1">
+          <li>
+            <a href="index.html" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-home w-5 text-center"></i>
+              <span>首页</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-compass w-5 text-center"></i>
+              <span>发现</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-star w-5 text-center"></i>
+              <span>收藏</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-clock-o w-5 text-center"></i>
+              <span>最近浏览</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div>
+        <h3 class="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2 px-3">知识库分类</h3>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-primary bg-primary/5">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-cube w-5 text-center text-primary"></i>
+                <span>产品</span>
+              </div>
+              <span class="text-xs text-neutral-500">12</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-code w-5 text-center text-info"></i>
+                <span>技术</span>
+              </div>
+              <span class="text-xs text-neutral-500">28</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-line-chart w-5 text-center text-success"></i>
+                <span>运营</span>
+              </div>
+              <span class="text-xs text-neutral-500">8</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-building w-5 text-center text-warning"></i>
+                <span>行政</span>
+              </div>
+              <span class="text-xs text-neutral-500">5</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-graduation-cap w-5 text-center text-danger"></i>
+                <span>培训</span>
+              </div>
+              <span class="text-xs text-neutral-500">10</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-question-circle w-5 text-center text-secondary"></i>
+                <span>常见问题</span>
+              </div>
+              <span class="text-xs text-neutral-500">15</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+      <div>
+        <h3 class="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2 px-3">相关文档</h3>
+        <ul class="space-y-2">
+          <li>
+            <a href="#" class="flex items-center space-x-2 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-file-text-o w-5 text-center text-neutral-400"></i>
+              <span class="text-sm line-clamp-1">2023年第一季度产品总结</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-2 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-file-text-o w-5 text-center text-neutral-400"></i>
+              <span class="text-sm line-clamp-1">产品需求文档撰写规范</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-2 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-file-text-o w-5 text-center text-neutral-400"></i>
+              <span class="text-sm line-clamp-1">用户研究方法论</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-2 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-file-text-o w-5 text-center text-neutral-400"></i>
+              <span class="text-sm line-clamp-1">产品设计评审流程</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 内容区域 -->
+    <div class="flex-1 p-6 overflow-y-auto">
+      <!-- 移动端搜索框 -->
+      <div class="md:hidden mb-6">
+        <div class="relative w-full">
+          <input type="text" placeholder="搜索文档、专栏、知识库..." 
+                 class="w-full py-2 pl-10 pr-4 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-neutral-400"></i>
+        </div>
+      </div>
+
+      <!-- 文档标题区域 -->
+      <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2">
+            <button class="text-neutral-500 hover:text-primary" onclick="window.history.back()">
+              <i class="fa fa-arrow-left"></i>
+            </button>
+            <span class="text-sm text-neutral-500 md:hidden">返回</span>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button class="text-neutral-500 hover:text-primary" title="编辑文档">
+              <i class="fa fa-pencil"></i>
+            </button>
+            <button class="text-neutral-500 hover:text-primary" title="更多操作">
+              <i class="fa fa-ellipsis-v"></i>
+            </button>
+          </div>
+        </div>
+        
+        <h1 class="text-2xl md:text-3xl font-bold mb-4">2023年第二季度产品路线图规划与目标</h1>
+        
+        <div class="flex flex-wrap items-center gap-4 mb-4 text-sm text-neutral-500">
+          <div class="flex items-center space-x-2">
+            <div class="w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs">
+              <span>李</span>
+            </div>
+            <span>李产品</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <i class="fa fa-calendar"></i>
+            <span>2023-06-15 发布</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <i class="fa fa-clock-o"></i>
+            <span>2023-06-18 更新</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <i class="fa fa-eye"></i>
+            <span>128 阅读</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <i class="fa fa-tag"></i>
+            <span class="text-primary">产品规划</span>
+          </div>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="flex items-center space-x-1 px-3 py-1.5 rounded-md border border-neutral-300 text-sm text-neutral-700 hover:bg-neutral-50">
+            <i class="fa fa-star-o"></i>
+            <span>收藏</span>
+          </button>
+          <button id="shareBtn" class="flex items-center space-x-1 px-3 py-1.5 rounded-md border border-neutral-300 text-sm text-neutral-700 hover:bg-neutral-50">
+            <i class="fa fa-share-alt"></i>
+            <span>分享</span>
+          </button>
+          <button class="flex items-center space-x-1 px-3 py-1.5 rounded-md border border-neutral-300 text-sm text-neutral-700 hover:bg-neutral-50">
+            <i class="fa fa-history"></i>
+            <span>历史版本</span>
+          </button>
+          <button class="flex items-center space-x-1 px-3 py-1.5 rounded-md bg-primary text-white text-sm hover:bg-primary/90">
+            <i class="fa fa-comment-o"></i>
+            <span>写评论</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 文档内容区域 -->
+      <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+        <div class="doc-content text-neutral-800">
+          <h2>1. 概述</h2>
+          <p>本文档详细介绍了2023年第二季度的产品开发计划、功能优先级以及关键里程碑。本季度的核心目标是提升用户体验、增强产品功能并扩大市场份额。</p>
+          
+          <h2>2. 核心目标</h2>
+          <ul>
+            <li>用户满意度提升15%</li>
+            <li>日活跃用户增长20%</li>
+            <li>新增3个核心功能模块</li>
+            <li>优化系统性能，减少页面加载时间50%</li>
+          </ul>
+          
+          <h2>3. 功能规划</h2>
+          
+          <h3>3.1 高优先级功能</h3>
+          <ol>
+            <li><strong>智能搜索功能</strong>
+              <ul>
+                <li>基于AI的自然语言搜索</li>
+                <li>搜索结果智能排序</li>
+                <li>搜索历史记录与推荐</li>
+              </ul>
+            </li>
+            <li><strong>数据分析仪表盘</strong>
+              <ul>
+                <li>自定义数据可视化</li>
+                <li>实时数据监控</li>
+                <li>多维度数据分析</li>
+              </ul>
+            </li>
+            <li><strong>移动端优化</strong>
+              <ul>
+                <li>响应式设计改进</li>
+                <li>移动端专属功能</li>
+                <li>离线工作模式</li>
+              </ul>
+            </li>
+          </ol>
+          
+          <h3>3.2 中优先级功能</h3>
+          <ul>
+            <li>用户权限精细化管理</li>
+            <li>批量操作功能</li>
+            <li>导出报表功能增强</li>
+            <li>系统通知中心优化</li>
+          </ul>
+          
+          <h3>3.3 低优先级功能</h3>
+          <ul>
+            <li>深色模式支持</li>
+            <li>个性化主题设置</li>
+            <li>快捷键支持</li>
+          </ul>
+          
+          <h2>4. 开发时间表</h2>
+          <p>第二季度开发计划分为三个迭代周期：</p>
+          
+          <h3>4.1 迭代一（4月1日 - 4月30日）</h3>
+          <ul>
+            <li>完成智能搜索功能的核心开发</li>
+            <li>开始数据分析仪表盘的设计与开发</li>
+            <li>移动端优化第一阶段</li>
+          </ul>
+          
+          <h3>4.2 迭代二（5月1日 - 5月31日）</h3>
+          <ul>
+            <li>智能搜索功能测试与优化</li>
+            <li>数据分析仪表盘功能完善</li>
+            <li>移动端优化第二阶段</li>
+            <li>开始用户权限精细化管理开发</li>
+          </ul>
+          
+          <h3>4.3 迭代三（6月1日 - 6月30日）</h3>
+          <ul>
+            <li>完成所有高优先级功能</li>
+            <li>中优先级功能开发与测试</li>
+            <li>系统性能优化</li>
+            <li>用户反馈收集与分析</li>
+          </ul>
+          
+          <h2>5. 资源分配</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>团队</th>
+                <th>人数</th>
+                <th>主要职责</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>前端开发</td>
+                <td>4</td>
+                <td>用户界面、交互设计实现、移动端优化</td>
+              </tr>
+              <tr>
+                <td>后端开发</td>
+                <td>5</td>
+                <td>核心功能开发、性能优化、数据库设计</td>
+              </tr>
+              <tr>
+                <td>产品设计</td>
+                <td>3</td>
+                <td>用户体验设计、交互设计、原型设计</td>
+              </tr>
+              <tr>
+                <td>测试</td>
+                <td>3</td>
+                <td>功能测试、性能测试、用户验收测试</td>
+              </tr>
+              <tr>
+                <td>运维</td>
+                <td>2</td>
+                <td>系统部署、监控、维护</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <h2>6. 风险评估</h2>
+          <ul>
+            <li><strong>技术风险</strong>：智能搜索功能的AI算法可能需要更多时间调优</li>
+            <li><strong>资源风险</strong>：开发人员可能需要同时参与多个项目</li>
+            <li><strong>时间风险</strong>：某些功能的开发复杂度可能超出预期</li>
+            <li><strong>市场风险</strong>：竞争对手可能推出类似功能</li>
+          </ul>
+          
+          <h2>7. 成功指标</h2>
+          <ul>
+            <li>功能按时交付率 ≥ 90%</li>
+            <li>用户满意度评分 ≥ 4.5/5</li>
+            <li>系统稳定性 ≥ 99.9%</li>
+            <li>页面加载时间减少 ≥ 50%</li>
+            <li>用户活跃度提升 ≥ 20%</li>
+          </ul>
+          
+          <h2>8. 结论</h2>
+          <p>2023年第二季度是产品发展的关键时期，通过有序推进各项功能开发，我们将显著提升产品竞争力，满足用户需求，并为下半年的发展奠定坚实基础。各团队需密切配合，确保各项任务按时高质量完成。</p>
+        </div>
+      </div>
+
+      <!-- 评论区域 -->
+      <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-lg font-semibold">评论 (5)</h3>
+          <button class="text-sm text-primary hover:underline">查看全部</button>
+        </div>
+        
+        <!-- 评论输入框 -->
+        <div class="flex space-x-3 mb-6">
+          <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center flex-shrink-0">
+            <span class="font-medium">张</span>
+          </div>
+          <div class="flex-1">
+            <textarea placeholder="写下你的评论..." rows="3"
+                      class="w-full px-4 py-2 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex items-center space-x-3 text-neutral-500 text-sm">
+                <button class="hover:text-primary">
+                  <i class="fa fa-smile-o"></i>
+                </button>
+                <button class="hover:text-primary">
+                  <i class="fa fa-paperclip"></i>
+                </button>
+              </div>
+              <button class="px-4 py-1.5 bg-primary text-white rounded-md text-sm hover:bg-primary/90">
+                发表评论
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 评论列表 -->
+        <div class="space-y-6">
+          <!-- 评论1 -->
+          <div class="flex space-x-3">
+            <div class="w-10 h-10 bg-info text-white rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="font-medium">王</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center space-x-2 mb-1">
+                <span class="font-medium">王开发</span>
+                <span class="text-xs text-neutral-500">2023-06-16 10:23</span>
+              </div>
+              <p class="text-neutral-700 mb-2">智能搜索功能的技术实现方案是否已经确定？我们技术团队需要提前评估AI算法的复杂度和资源需求。</p>
+              <div class="flex items-center space-x-4 text-sm">
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-thumbs-up mr-1"></i>
+                  <span>3</span>
+                </button>
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-comment-o mr-1"></i>
+                  <span>回复</span>
+                </button>
+              </div>
+              
+              <!-- 回复 -->
+              <div class="mt-4 bg-neutral-50 rounded-lg p-4">
+                <div class="flex space-x-3">
+                  <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="font-medium text-xs">李</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center space-x-2 mb-1">
+                      <span class="font-medium">李产品</span>
+                      <span class="text-xs text-neutral-500">2023-06-16 11:05</span>
+                    </div>
+                    <p class="text-neutral-700 mb-2">@王开发 技术方案已经初步确定，我们采用基于BERT的语义搜索模型，下周一会提交详细的技术文档给你们团队评估。</p>
+                    <div class="flex items-center space-x-4 text-sm">
+                      <button class="text-neutral-500 hover:text-primary">
+                        <i class="fa fa-thumbs-up mr-1"></i>
+                        <span>1</span>
+                      </button>
+                      <button class="text-neutral-500 hover:text-primary">
+                        <i class="fa fa-comment-o mr-1"></i>
+                        <span>回复</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 评论2 -->
+          <div class="flex space-x-3">
+            <div class="w-10 h-10 bg-success text-white rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="font-medium">赵</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center space-x-2 mb-1">
+                <span class="font-medium">赵运营</span>
+                <span class="text-xs text-neutral-500">2023-06-15 16:45</span>
+              </div>
+              <p class="text-neutral-700 mb-2">移动端优化是非常必要的，我们的用户调研显示有超过60%的用户会在移动设备上访问我们的产品。建议在迭代一中就优先考虑这个功能。</p>
+              <div class="flex items-center space-x-4 text-sm">
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-thumbs-up mr-1"></i>
+                  <span>5</span>
+                </button>
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-comment-o mr-1"></i>
+                  <span>回复</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 评论3 -->
+          <div class="flex space-x-3">
+            <div class="w-10 h-10 bg-warning text-white rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="font-medium">陈</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center space-x-2 mb-1">
+                <span class="font-medium">陈行政</span>
+                <span class="text-xs text-neutral-500">2023-06-15 14:12</span>
+              </div>
+              <p class="text-neutral-700 mb-2">资源分配部分是否考虑了培训需求？新功能上线后，我们需要为各部门提供培训支持。</p>
+              <div class="flex items-center space-x-4 text-sm">
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-thumbs-up mr-1"></i>
+                  <span>2</span>
+                </button>
+                <button class="text-neutral-500 hover:text-primary">
+                  <i class="fa fa-comment-o mr-1"></i>
+                  <span>回复</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="w-full mt-6 py-2 text-center text-primary hover:underline text-sm">
+          查看更多评论
+        </button>
+      </div>
+
+      <!-- 相关推荐 -->
+      <div class="bg-white rounded-lg shadow-card p-6">
+        <h3 class="text-lg font-semibold mb-4">相关推荐</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <a href="#" class="flex items-start space-x-3 p-3 rounded-lg hover:bg-neutral-50">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+              <i class="fa fa-file-text-o"></i>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1 line-clamp-2">2023年第一季度产品总结报告</h4>
+              <div class="flex items-center space-x-2 text-xs text-neutral-500">
+                <span>李产品</span>
+                <span>·</span>
+                <span>2023-04-05</span>
+                <span>·</span>
+                <span>86 阅读</span>
+              </div>
+            </div>
+          </a>
+          <a href="#" class="flex items-start space-x-3 p-3 rounded-lg hover:bg-neutral-50">
+            <div class="w-10 h-10 rounded-lg bg-info/10 flex items-center justify-center text-info flex-shrink-0">
+              <i class="fa fa-file-text-o"></i>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1 line-clamp-2">产品需求文档撰写规范与模板</h4>
+              <div class="flex items-center space-x-2 text-xs text-neutral-500">
+                <span>李产品</span>
+                <span>·</span>
+                <span>2023-03-18</span>
+                <span>·</span>
+                <span>156 阅读</span>
+              </div>
+            </div>
+          </a>
+          <a href="#" class="flex items-start space-x-3 p-3 rounded-lg hover:bg-neutral-50">
+            <div class="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center text-success flex-shrink-0">
+              <i class="fa fa-file-text-o"></i>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1 line-clamp-2">用户研究方法论与实践指南</h4>
+              <div class="flex items-center space-x-2 text-xs text-neutral-500">
+                <span>张设计</span>
+                <span>·</span>
+                <span>2023-05-22</span>
+                <span>·</span>
+                <span>92 阅读</span>
+              </div>
+            </div>
+          </a>
+          <a href="#" class="flex items-start space-x-3 p-3 rounded-lg hover:bg-neutral-50">
+            <div class="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center text-warning flex-shrink-0">
+              <i class="fa fa-file-text-o"></i>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1 line-clamp-2">产品设计评审流程与规范</h4>
+              <div class="flex items-center space-x-2 text-xs text-neutral-500">
+                <span>李产品</span>
+                <span>·</span>
+                <span>2023-02-28</span>
+                <span>·</span>
+                <span>118 阅读</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏（移动端） -->
+  <footer class="md:hidden bg-white border-t border-neutral-200 fixed bottom-0 left-0 right-0 z-50">
+    <div class="flex items-center justify-around py-2">
+      <a href="index.html" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-home text-lg"></i>
+        <span class="text-xs mt-1">首页</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-compass text-lg"></i>
+        <span class="text-xs mt-1">发现</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-plus-circle text-lg"></i>
+        <span class="text-xs mt-1">新建</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-star-o text-lg"></i>
+        <span class="text-xs mt-1">收藏</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-primary">
+        <i class="fa fa-user-o text-lg"></i>
+        <span class="text-xs mt-1">我的</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- 分享弹窗 -->
+  <div id="shareModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+    <div class="bg-white rounded-lg w-full max-w-md mx-4 animate-slide-up">
+      <div class="flex items-center justify-between p-4 border-b border-neutral-200">
+        <h3 class="text-lg font-semibold">分享文档</h3>
+        <button id="closeShareModal" class="text-neutral-500 hover:text-neutral-700">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-1">分享链接</label>
+          <div class="flex">
+            <input type="text" value="https://example.com/docs/12345" readonly
+                   class="flex-1 py-2 px-3 rounded-l-md border border-neutral-300 focus:outline-none">
+            <button class="bg-primary text-white px-4 py-2 rounded-r-md hover:bg-primary/90">
+              复制
+            </button>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-1">权限设置</label>
+          <select class="w-full py-2 px-3 rounded-md border border-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary">
+            <option>仅团队成员可查看</option>
+            <option>组织内部可查看</option>
+            <option>任何人可查看（需登录）</option>
+            <option>公开链接（无需登录）</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-2">分享到</label>
+          <div class="grid grid-cols-4 gap-4">
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-wechat"></i>
+              </div>
+              <span class="text-xs">微信</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-blue-400 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-qq"></i>
+              </div>
+              <span class="text-xs">QQ</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-link"></i>
+              </div>
+              <span class="text-xs">复制链接</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-neutral-600 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-ellipsis-h"></i>
+              </div>
+              <span class="text-xs">更多</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex space-x-3">
+          <button class="flex-1 py-2 px-4 bg-white border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50">
+            取消
+          </button>
+          <button class="flex-1 py-2 px-4 bg-primary text-white rounded-md hover:bg-primary/90">
+            确认分享
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 分享弹窗
+      const shareBtn = document.getElementById('shareBtn');
+      const shareModal = document.getElementById('shareModal');
+      const closeShareModal = document.getElementById('closeShareModal');
+
+      shareBtn.addEventListener('click', function() {
+        shareModal.classList.remove('hidden');
+        shareModal.classList.add('flex');
+      });
+
+      closeShareModal.addEventListener('click', function() {
+        shareModal.classList.add('hidden');
+        shareModal.classList.remove('flex');
+      });
+
+      // 点击弹窗外部关闭弹窗
+      window.addEventListener('click', function(event) {
+        if (event.target === shareModal) {
+          shareModal.classList.add('hidden');
+          shareModal.classList.remove('flex');
+        }
+      });
+
+      // 收藏按钮切换状态
+      const starButtons = document.querySelectorAll('button:has(.fa-star-o)');
+      starButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const icon = this.querySelector('i');
+          if (icon.classList.contains('fa-star-o')) {
+            icon.classList.remove('fa-star-o');
+            icon.classList.add('fa-star');
+            icon.classList.add('text-warning');
+            this.querySelector('span').textContent = '已收藏';
+          } else {
+            icon.classList.remove('fa-star');
+            icon.classList.remove('text-warning');
+            icon.classList.add('fa-star-o');
+            this.querySelector('span').textContent = '收藏';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

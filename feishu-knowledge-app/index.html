@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飞书知识库风格 - 企业级知识管理与协作平台</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1E5EFF', // 科技蓝主色调
+            secondary: '#0A2463', // 深蓝色
+            neutral: {
+              100: '#F7F9FC',
+              200: '#EDF1F7',
+              300: '#E2E8F0',
+              400: '#CBD5E0',
+              500: '#A0AEC0',
+              600: '#718096',
+              700: '#4A5568',
+              800: '#2D3748',
+              900: '#1A202C',
+            },
+            success: '#36B37E',
+            warning: '#FFAB00',
+            danger: '#FF5630',
+            info: '#6554C0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 2px 8px rgba(0, 0, 0, 0.08)',
+            hover: '0 4px 16px rgba(0, 0, 0, 0.12)',
+          },
+          spacing: {
+            '72': '18rem',
+            '84': '21rem',
+            '96': '24rem',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.3s ease-in-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+            'slide-down': 'slideDown 0.4s ease-out',
+            'slide-left': 'slideLeft 0.4s ease-out',
+            'slide-right': 'slideRight 0.4s ease-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            slideDown: {
+              '0%': { transform: 'translateY(-20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            slideLeft: {
+              '0%': { transform: 'translateX(20px)', opacity: '0' },
+              '100%': { transform: 'translateX(0)', opacity: '1' },
+            },
+            slideRight: {
+              '0%': { transform: 'translateX(-20px)', opacity: '0' },
+              '100%': { transform: 'translateX(0)', opacity: '1' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .text-gradient {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        background-image: linear-gradient(135deg, #1E5EFF 0%, #0A2463 100%);
+      }
+      .bg-gradient-primary {
+        background-image: linear-gradient(135deg, #1E5EFF 0%, #0A2463 100%);
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-2px);
+      }
+      .nav-item {
+        position: relative;
+      }
+      .nav-item.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: #1E5EFF;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral-100 font-sans text-neutral-800 min-h-screen flex flex-col">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-gradient-primary rounded-md flex items-center justify-center">
+          <i class="fa fa-book text-white"></i>
+        </div>
+        <h1 class="text-xl font-bold text-gradient">知识管理平台</h1>
+      </div>
+      
+      <!-- 搜索框 -->
+      <div class="hidden md:flex flex-1 max-w-xl mx-8">
+        <div class="relative w-full">
+          <input type="text" placeholder="搜索文档、专栏、知识库..." 
+                 class="w-full py-2 pl-10 pr-4 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-neutral-400"></i>
+        </div>
+      </div>
+      
+      <!-- 右侧功能区 -->
+      <div class="flex items-center space-x-6">
+        <button class="md:hidden text-neutral-600 hover:text-primary">
+          <i class="fa fa-search text-xl"></i>
+        </button>
+        <button class="hidden md:flex items-center space-x-1 text-neutral-600 hover:text-primary">
+          <i class="fa fa-plus-circle"></i>
+          <span>新建</span>
+        </button>
+        <div class="relative">
+          <button class="text-neutral-600 hover:text-primary">
+            <i class="fa fa-bell text-xl"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full text-white text-xs flex items-center justify-center">3</span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
+            <span class="font-medium">张</span>
+          </div>
+          <span class="hidden md:inline text-sm font-medium">张经理</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 flex">
+    <!-- 左侧导航 -->
+    <aside class="hidden md:block w-64 bg-white border-r border-neutral-200 p-4 space-y-6 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
+      <nav>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="nav-item active flex items-center space-x-3 px-3 py-2 rounded-md text-primary font-medium">
+              <i class="fa fa-home w-5 text-center"></i>
+              <span>首页</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-compass w-5 text-center"></i>
+              <span>发现</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-star w-5 text-center"></i>
+              <span>收藏</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-clock-o w-5 text-center"></i>
+              <span>最近浏览</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div>
+        <h3 class="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2 px-3">知识库分类</h3>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-cube w-5 text-center text-primary"></i>
+                <span>产品</span>
+              </div>
+              <span class="text-xs text-neutral-500">12</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-code w-5 text-center text-info"></i>
+                <span>技术</span>
+              </div>
+              <span class="text-xs text-neutral-500">28</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-line-chart w-5 text-center text-success"></i>
+                <span>运营</span>
+              </div>
+              <span class="text-xs text-neutral-500">8</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-building w-5 text-center text-warning"></i>
+                <span>行政</span>
+              </div>
+              <span class="text-xs text-neutral-500">5</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-graduation-cap w-5 text-center text-danger"></i>
+                <span>培训</span>
+              </div>
+              <span class="text-xs text-neutral-500">10</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa fa-question-circle w-5 text-center text-secondary"></i>
+                <span>常见问题</span>
+              </div>
+              <span class="text-xs text-neutral-500">15</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+      <div>
+        <h3 class="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2 px-3">我的订阅</h3>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-rss w-5 text-center text-warning"></i>
+              <span>产品更新动态</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-neutral-600 hover:bg-neutral-100">
+              <i class="fa fa-rss w-5 text-center text-info"></i>
+              <span>技术周刊</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 内容区域 -->
+    <div class="flex-1 p-6 overflow-y-auto">
+      <!-- 移动端搜索框 -->
+      <div class="md:hidden mb-6">
+        <div class="relative w-full">
+          <input type="text" placeholder="搜索文档、专栏、知识库..." 
+                 class="w-full py-2 pl-10 pr-4 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-neutral-400"></i>
+        </div>
+      </div>
+
+      <!-- 页面标题 -->
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold">首页</h2>
+        <p class="text-neutral-500 mt-1">欢迎回来，张经理！这里是你最近关注的内容</p>
+      </div>
+
+      <!-- 快捷操作 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <button class="bg-white rounded-lg shadow-card p-4 flex flex-col items-center justify-center card-hover">
+          <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
+            <i class="fa fa-file-text-o"></i>
+          </div>
+          <span class="text-sm font-medium">新建文档</span>
+        </button>
+        <button class="bg-white rounded-lg shadow-card p-4 flex flex-col items-center justify-center card-hover">
+          <div class="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success mb-2">
+            <i class="fa fa-folder-o"></i>
+          </div>
+          <span class="text-sm font-medium">新建知识库</span>
+        </button>
+        <button class="bg-white rounded-lg shadow-card p-4 flex flex-col items-center justify-center card-hover">
+          <div class="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center text-warning mb-2">
+            <i class="fa fa-upload"></i>
+          </div>
+          <span class="text-sm font-medium">上传文件</span>
+        </button>
+        <button class="bg-white rounded-lg shadow-card p-4 flex flex-col items-center justify-center card-hover">
+          <div class="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center text-info mb-2">
+            <i class="fa fa-share-alt"></i>
+          </div>
+          <span class="text-sm font-medium">分享内容</span>
+        </button>
+      </div>
+
+      <!-- 数据概览 -->
+      <div class="bg-white rounded-lg shadow-card p-6 mb-8">
+        <h3 class="text-lg font-semibold mb-4">知识数据概览</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <canvas id="knowledgeGrowthChart" height="200"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-neutral-50 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-medium text-neutral-600">文档总数</h4>
+                <span class="text-xs text-success"><i class="fa fa-arrow-up"></i> 12%</span>
+              </div>
+              <p class="text-2xl font-bold">128</p>
+              <p class="text-xs text-neutral-500 mt-1">较上月增加14篇</p>
+            </div>
+            <div class="bg-neutral-50 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-medium text-neutral-600">阅读总量</h4>
+                <span class="text-xs text-success"><i class="fa fa-arrow-up"></i> 8%</span>
+              </div>
+              <p class="text-2xl font-bold">3.2k</p>
+              <p class="text-xs text-neutral-500 mt-1">较上月增加245次</p>
+            </div>
+            <div class="bg-neutral-50 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-medium text-neutral-600">活跃用户</h4>
+                <span class="text-xs text-success"><i class="fa fa-arrow-up"></i> 5%</span>
+              </div>
+              <p class="text-2xl font-bold">48</p>
+              <p class="text-xs text-neutral-500 mt-1">较上月增加2人</p>
+            </div>
+            <div class="bg-neutral-50 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-medium text-neutral-600">我的积分</h4>
+                <span class="text-xs text-success"><i class="fa fa-arrow-up"></i> 15%</span>
+              </div>
+              <p class="text-2xl font-bold">256</p>
+              <p class="text-xs text-neutral-500 mt-1">较上月增加34分</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 推荐内容 -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">推荐内容</h3>
+          <a href="#" class="text-sm text-primary hover:underline">查看更多</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- 推荐文档卡片 1 -->
+          <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+            <div class="h-40 bg-gradient-to-r from-primary/10 to-info/10 flex items-center justify-center">
+              <i class="fa fa-file-text-o text-5xl text-primary/30"></i>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">产品</span>
+                <span class="text-xs text-neutral-500">2023-06-15</span>
+              </div>
+              <h4 class="text-base font-semibold mb-2 line-clamp-2">2023年第二季度产品路线图规划与目标</h4>
+              <p class="text-sm text-neutral-600 mb-4 line-clamp-2">本文档详细介绍了2023年第二季度的产品开发计划、功能优先级以及关键里程碑...</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs">
+                    <span>李</span>
+                  </div>
+                  <span class="text-xs text-neutral-600">李产品</span>
+                </div>
+                <div class="flex items-center space-x-3 text-neutral-500 text-sm">
+                  <span><i class="fa fa-eye mr-1"></i> 128</span>
+                  <span><i class="fa fa-thumbs-up mr-1"></i> 24</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 推荐文档卡片 2 -->
+          <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+            <div class="h-40 bg-gradient-to-r from-info/10 to-secondary/10 flex items-center justify-center">
+              <i class="fa fa-code text-5xl text-info/30"></i>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="text-xs px-2 py-1 bg-info/10 text-info rounded-full">技术</span>
+                <span class="text-xs text-neutral-500">2023-06-10</span>
+              </div>
+              <h4 class="text-base font-semibold mb-2 line-clamp-2">前端架构升级方案：从单体应用到微前端</h4>
+              <p class="text-sm text-neutral-600 mb-4 line-clamp-2">本文档详细介绍了公司前端架构从单体应用迁移到微前端架构的技术方案、实施步骤和注意事项...</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 bg-info text-white rounded-full flex items-center justify-center text-xs">
+                    <span>王</span>
+                  </div>
+                  <span class="text-xs text-neutral-600">王开发</span>
+                </div>
+                <div class="flex items-center space-x-3 text-neutral-500 text-sm">
+                  <span><i class="fa fa-eye mr-1"></i> 96</span>
+                  <span><i class="fa fa-thumbs-up mr-1"></i> 18</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 推荐文档卡片 3 -->
+          <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+            <div class="h-40 bg-gradient-to-r from-success/10 to-warning/10 flex items-center justify-center">
+              <i class="fa fa-line-chart text-5xl text-success/30"></i>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="text-xs px-2 py-1 bg-success/10 text-success rounded-full">运营</span>
+                <span class="text-xs text-neutral-500">2023-06-08</span>
+              </div>
+              <h4 class="text-base font-semibold mb-2 line-clamp-2">2023年Q2用户增长策略与数据分析报告</h4>
+              <p class="text-sm text-neutral-600 mb-4 line-clamp-2">本文档分析了2023年Q2季度的用户增长数据，总结了增长策略的实施效果，并提出了下一阶段的优化方向...</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 bg-success text-white rounded-full flex items-center justify-center text-xs">
+                    <span>赵</span>
+                  </div>
+                  <span class="text-xs text-neutral-600">赵运营</span>
+                </div>
+                <div class="flex items-center space-x-3 text-neutral-500 text-sm">
+                  <span><i class="fa fa-eye mr-1"></i> 85</span>
+                  <span><i class="fa fa-thumbs-up mr-1"></i> 15</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 热门专栏 -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">热门专栏</h3>
+          <a href="#" class="text-sm text-primary hover:underline">查看更多</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- 热门专栏卡片 1 -->
+          <div class="bg-white rounded-lg shadow-card p-5 card-hover">
+            <div class="flex items-center space-x-3 mb-4">
+              <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                <i class="fa fa-graduation-cap"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-semibold">新员工入职指南</h4>
+                <p class="text-xs text-neutral-500">12篇文档 · 2.5k阅读</p>
+              </div>
+            </div>
+            <p class="text-sm text-neutral-600 mb-4 line-clamp-2">为新入职员工提供的全面指南，包括公司文化、规章制度、工作流程等内容。</p>
+            <div class="flex items-center justify-between">
+              <button class="text-sm text-primary hover:underline flex items-center">
+                <i class="fa fa-rss mr-1"></i> 订阅
+              </button>
+              <span class="text-xs text-neutral-500">更新于 2天前</span>
+            </div>
+          </div>
+          
+          <!-- 热门专栏卡片 2 -->
+          <div class="bg-white rounded-lg shadow-card p-5 card-hover">
+            <div class="flex items-center space-x-3 mb-4">
+              <div class="w-10 h-10 rounded-lg bg-info/10 flex items-center justify-center text-info">
+                <i class="fa fa-code"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-semibold">技术知识库</h4>
+                <p class="text-xs text-neutral-500">28篇文档 · 5.8k阅读</p>
+              </div>
+            </div>
+            <p class="text-sm text-neutral-600 mb-4 line-clamp-2">包含前端、后端、移动端、DevOps等技术领域的知识沉淀和最佳实践。</p>
+            <div class="flex items-center justify-between">
+              <button class="text-sm text-primary hover:underline flex items-center">
+                <i class="fa fa-rss mr-1"></i> 订阅
+              </button>
+              <span class="text-xs text-neutral-500">更新于 1天前</span>
+            </div>
+          </div>
+          
+          <!-- 热门专栏卡片 3 -->
+          <div class="bg-white rounded-lg shadow-card p-5 card-hover">
+            <div class="flex items-center space-x-3 mb-4">
+              <div class="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center text-warning">
+                <i class="fa fa-question-circle"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-semibold">常见问题FAQ</h4>
+                <p class="text-xs text-neutral-500">15篇文档 · 3.2k阅读</p>
+              </div>
+            </div>
+            <p class="text-sm text-neutral-600 mb-4 line-clamp-2">汇总了公司各部门常见问题及解答，帮助员工快速解决工作中遇到的困惑。</p>
+            <div class="flex items-center justify-between">
+              <button class="text-sm text-primary hover:underline flex items-center">
+                <i class="fa fa-rss mr-1"></i> 订阅
+              </button>
+              <span class="text-xs text-neutral-500">更新于 3天前</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近更新 -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">最近更新</h3>
+          <div class="flex items-center space-x-2">
+            <select class="text-sm border border-neutral-300 rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary">
+              <option>全部分类</option>
+              <option>产品</option>
+              <option>技术</option>
+              <option>运营</option>
+              <option>行政</option>
+              <option>培训</option>
+            </select>
+            <a href="#" class="text-sm text-primary hover:underline">查看更多</a>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-card overflow-hidden">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-neutral-200 bg-neutral-50">
+                <th class="text-left py-3 px-5 text-sm font-semibold text-neutral-600">文档标题</th>
+                <th class="text-left py-3 px-5 text-sm font-semibold text-neutral-600 hidden md:table-cell">分类</th>
+                <th class="text-left py-3 px-5 text-sm font-semibold text-neutral-600 hidden md:table-cell">作者</th>
+                <th class="text-left py-3 px-5 text-sm font-semibold text-neutral-600 hidden lg:table-cell">更新时间</th>
+                <th class="text-left py-3 px-5 text-sm font-semibold text-neutral-600 hidden lg:table-cell">阅读量</th>
+                <th class="text-right py-3 px-5 text-sm font-semibold text-neutral-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-neutral-200 hover:bg-neutral-50">
+                <td class="py-3 px-5">
+                  <div class="flex items-center space-x-2">
+                    <i class="fa fa-file-text-o text-neutral-400"></i>
+                    <span class="font-medium">产品需求文档撰写规范 v2.0</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">产品</span>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center text-xs">
+                      <span>李</span>
+                    </div>
+                    <span class="text-sm">李产品</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">2023-06-15</td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">128</td>
+                <td class="py-3 px-5 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button class="text-neutral-500 hover:text-primary" title="收藏">
+                      <i class="fa fa-star-o"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary" title="分享">
+                      <i class="fa fa-share-alt"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary md:hidden" title="更多">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-b border-neutral-200 hover:bg-neutral-50">
+                <td class="py-3 px-5">
+                  <div class="flex items-center space-x-2">
+                    <i class="fa fa-file-text-o text-neutral-400"></i>
+                    <span class="font-medium">前端性能优化最佳实践</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <span class="text-xs px-2 py-1 bg-info/10 text-info rounded-full">技术</span>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-5 h-5 bg-info text-white rounded-full flex items-center justify-center text-xs">
+                      <span>王</span>
+                    </div>
+                    <span class="text-sm">王开发</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">2023-06-14</td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">96</td>
+                <td class="py-3 px-5 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button class="text-neutral-500 hover:text-primary" title="收藏">
+                      <i class="fa fa-star-o"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary" title="分享">
+                      <i class="fa fa-share-alt"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary md:hidden" title="更多">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-b border-neutral-200 hover:bg-neutral-50">
+                <td class="py-3 px-5">
+                  <div class="flex items-center space-x-2">
+                    <i class="fa fa-file-text-o text-neutral-400"></i>
+                    <span class="font-medium">6月营销活动策划方案</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <span class="text-xs px-2 py-1 bg-success/10 text-success rounded-full">运营</span>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-5 h-5 bg-success text-white rounded-full flex items-center justify-center text-xs">
+                      <span>赵</span>
+                    </div>
+                    <span class="text-sm">赵运营</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">2023-06-13</td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">85</td>
+                <td class="py-3 px-5 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button class="text-neutral-500 hover:text-primary" title="收藏">
+                      <i class="fa fa-star-o"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary" title="分享">
+                      <i class="fa fa-share-alt"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary md:hidden" title="更多">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-b border-neutral-200 hover:bg-neutral-50">
+                <td class="py-3 px-5">
+                  <div class="flex items-center space-x-2">
+                    <i class="fa fa-file-text-o text-neutral-400"></i>
+                    <span class="font-medium">员工福利政策更新说明</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <span class="text-xs px-2 py-1 bg-warning/10 text-warning rounded-full">行政</span>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-5 h-5 bg-warning text-white rounded-full flex items-center justify-center text-xs">
+                      <span>陈</span>
+                    </div>
+                    <span class="text-sm">陈行政</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">2023-06-12</td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">156</td>
+                <td class="py-3 px-5 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button class="text-neutral-500 hover:text-primary" title="收藏">
+                      <i class="fa fa-star-o"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary" title="分享">
+                      <i class="fa fa-share-alt"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary md:hidden" title="更多">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-neutral-50">
+                <td class="py-3 px-5">
+                  <div class="flex items-center space-x-2">
+                    <i class="fa fa-file-text-o text-neutral-400"></i>
+                    <span class="font-medium">新员工培训计划安排</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <span class="text-xs px-2 py-1 bg-danger/10 text-danger rounded-full">培训</span>
+                </td>
+                <td class="py-3 px-5 hidden md:table-cell">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center text-xs">
+                      <span>周</span>
+                    </div>
+                    <span class="text-sm">周培训</span>
+                  </div>
+                </td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">2023-06-11</td>
+                <td class="py-3 px-5 text-sm text-neutral-500 hidden lg:table-cell">72</td>
+                <td class="py-3 px-5 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button class="text-neutral-500 hover:text-primary" title="收藏">
+                      <i class="fa fa-star-o"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary" title="分享">
+                      <i class="fa fa-share-alt"></i>
+                    </button>
+                    <button class="text-neutral-500 hover:text-primary md:hidden" title="更多">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏（移动端） -->
+  <footer class="md:hidden bg-white border-t border-neutral-200 fixed bottom-0 left-0 right-0 z-50">
+    <div class="flex items-center justify-around py-2">
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-primary">
+        <i class="fa fa-home text-lg"></i>
+        <span class="text-xs mt-1">首页</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-compass text-lg"></i>
+        <span class="text-xs mt-1">发现</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-plus-circle text-lg"></i>
+        <span class="text-xs mt-1">新建</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-star-o text-lg"></i>
+        <span class="text-xs mt-1">收藏</span>
+      </a>
+      <a href="#" class="flex flex-col items-center py-1 px-3 text-neutral-500">
+        <i class="fa fa-user-o text-lg"></i>
+        <span class="text-xs mt-1">我的</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- 分享弹窗 -->
+  <div id="shareModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+    <div class="bg-white rounded-lg w-full max-w-md mx-4 animate-slide-up">
+      <div class="flex items-center justify-between p-4 border-b border-neutral-200">
+        <h3 class="text-lg font-semibold">分享文档</h3>
+        <button id="closeShareModal" class="text-neutral-500 hover:text-neutral-700">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-1">分享链接</label>
+          <div class="flex">
+            <input type="text" value="https://example.com/docs/12345" readonly
+                   class="flex-1 py-2 px-3 rounded-l-md border border-neutral-300 focus:outline-none">
+            <button class="bg-primary text-white px-4 py-2 rounded-r-md hover:bg-primary/90">
+              复制
+            </button>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-1">权限设置</label>
+          <select class="w-full py-2 px-3 rounded-md border border-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary">
+            <option>仅团队成员可查看</option>
+            <option>组织内部可查看</option>
+            <option>任何人可查看（需登录）</option>
+            <option>公开链接（无需登录）</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-neutral-700 mb-2">分享到</label>
+          <div class="grid grid-cols-4 gap-4">
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-wechat"></i>
+              </div>
+              <span class="text-xs">微信</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-blue-400 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-qq"></i>
+              </div>
+              <span class="text-xs">QQ</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-link"></i>
+              </div>
+              <span class="text-xs">复制链接</span>
+            </button>
+            <button class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-neutral-600 flex items-center justify-center text-white mb-1">
+                <i class="fa fa-ellipsis-h"></i>
+              </div>
+              <span class="text-xs">更多</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex space-x-3">
+          <button class="flex-1 py-2 px-4 bg-white border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50">
+            取消
+          </button>
+          <button class="flex-1 py-2 px-4 bg-primary text-white rounded-md hover:bg-primary/90">
+            确认分享
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建文档弹窗 -->
+  <div id="createModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+    <div class="bg-white rounded-lg w-full max-w-md mx-4 animate-slide-up">
+      <div class="flex items-center justify-between p-4 border-b border-neutral-200">
+        <h3 class="text-lg font-semibold">新建内容</h3>
+        <button id="closeCreateModal" class="text-neutral-500 hover:text-neutral-700">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="grid grid-cols-3 gap-4 mb-4">
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-2">
+              <i class="fa fa-file-text-o text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">文档</span>
+          </button>
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-info/10 flex items-center justify-center text-info mb-2">
+              <i class="fa fa-table text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">表格</span>
+          </button>
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-success/10 flex items-center justify-center text-success mb-2">
+              <i class="fa fa-picture-o text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">图片</span>
+          </button>
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-warning/10 flex items-center justify-center text-warning mb-2">
+              <i class="fa fa-folder-o text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">知识库</span>
+          </button>
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-danger/10 flex items-center justify-center text-danger mb-2">
+              <i class="fa fa-list-alt text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">表单</span>
+          </button>
+          <button class="flex flex-col items-center p-4 border border-neutral-200 rounded-lg hover:border-primary hover:bg-primary/5">
+            <div class="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary mb-2">
+              <i class="fa fa-upload text-xl"></i>
+            </div>
+            <span class="text-sm font-medium">上传</span>
+          </button>
+        </div>
+        <div class="flex space-x-3">
+          <button class="flex-1 py-2 px-4 bg-white border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50">
+            取消
+          </button>
+          <button class="flex-1 py-2 px-4 bg-primary text-white rounded-md hover:bg-primary/90">
+            选择模板
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 初始化图表
+    document.addEventListener('DOMContentLoaded', function() {
+      // 知识增长图表
+      const growthCtx = document.getElementById('knowledgeGrowthChart').getContext('2d');
+      const growthChart = new Chart(growthCtx, {
+        type: 'line',
+        data: {
+          labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+          datasets: [{
+            label: '文档数量',
+            data: [45, 52, 68, 82, 105, 128],
+            borderColor: '#1E5EFF',
+            backgroundColor: 'rgba(30, 94, 255, 0.1)',
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              titleColor: '#2D3748',
+              bodyColor: '#4A5568',
+              borderColor: '#E2E8F0',
+              borderWidth: 1,
+              padding: 10,
+              boxPadding: 5,
+              usePointStyle: true,
+              callbacks: {
+                label: function(context) {
+                  return `文档数量: ${context.parsed.y}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              },
+              ticks: {
+                precision: 0
+              }
+            }
+          }
+        }
+      });
+
+      // 分享弹窗
+      const shareButtons = document.querySelectorAll('[title="分享"]');
+      const shareModal = document.getElementById('shareModal');
+      const closeShareModal = document.getElementById('closeShareModal');
+
+      shareButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          shareModal.classList.remove('hidden');
+          shareModal.classList.add('flex');
+        });
+      });
+
+      closeShareModal.addEventListener('click', function() {
+        shareModal.classList.add('hidden');
+        shareModal.classList.remove('flex');
+      });
+
+      // 新建文档弹窗
+      const createButtons = document.querySelectorAll('button:has(.fa-plus-circle), button:has(.fa-plus)');
+      const createModal = document.getElementById('createModal');
+      const closeCreateModal = document.getElementById('closeCreateModal');
+
+      createButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          createModal.classList.remove('hidden');
+          createModal.classList.add('flex');
+        });
+      });
+
+      closeCreateModal.addEventListener('click', function() {
+        createModal.classList.add('hidden');
+        createModal.classList.remove('flex');
+      });
+
+      // 点击弹窗外部关闭弹窗
+      window.addEventListener('click', function(event) {
+        if (event.target === shareModal) {
+          shareModal.classList.add('hidden');
+          shareModal.classList.remove('flex');
+        }
+        if (event.target === createModal) {
+          createModal.classList.add('hidden');
+          createModal.classList.remove('flex');
+        }
+      });
+
+      // 收藏按钮切换状态
+      const starButtons = document.querySelectorAll('[title="收藏"]');
+      starButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const icon = this.querySelector('i');
+          if (icon.classList.contains('fa-star-o')) {
+            icon.classList.remove('fa-star-o');
+            icon.classList.add('fa-star');
+            icon.classList.add('text-warning');
+          } else {
+            icon.classList.remove('fa-star');
+            icon.classList.remove('text-warning');
+            icon.classList.add('fa-star-o');
+          }
+        });
+      });
+
+      // 订阅按钮切换状态
+      const subscribeButtons = document.querySelectorAll('button:has(.fa-rss)');
+      subscribeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          if (this.textContent.trim() === '订阅') {
+            this.innerHTML = '<i class="fa fa-check mr-1"></i> 已订阅';
+            this.classList.add('text-neutral-500');
+            this.classList.remove('text-primary', 'hover:underline');
+          } else {
+            this.innerHTML = '<i class="fa fa-rss mr-1"></i> 订阅';
+            this.classList.add('text-primary', 'hover:underline');
+            this.classList.remove('text-neutral-500');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
